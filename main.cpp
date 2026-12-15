@@ -186,3 +186,24 @@ public:
              << " | Garantie: " << garantieLuni << " luni" << endl;
     }
 };
+
+class Magazin {
+private:
+    vector<Produs*> produse;
+
+    int gasestePozitie(int id) const {
+        for (size_t i = 0; i < produse.size(); i++) {
+            if (produse[i]->getId() == id) {
+                return (int)i;
+            }
+        }
+        return -1;
+    }
+
+public:
+    ~Magazin() {
+        for (Produs* p : produse) {
+            delete p;
+        }
+        produse.clear();
+    }
