@@ -216,3 +216,246 @@ void adaugaObiect(Produs* p) {
         }
         produse.push_back(p);
     }
+void incarcaDinFisier(string numeFisier) {
+        ifstream fin(numeFisier);
+        if (!fin.is_open()) {
+            cout << "Nu s-a putut deschide " << numeFisier << ". Se porneste fara date initiale." << endl;
+            return;
+        }
+
+        string tip, nume;
+        int id, pret, stoc, extra;
+        int count = 0;
+
+        while (fin >> tip >> id >> nume >> pret >> stoc >> extra) {
+            if (pret <= 0 || stoc < 0 || id <= 0) {
+                cout << "Date invalide la ID " << id << " - rand ignorat." << endl;
+                continue;
+            }
+            if (tip == "ALIMENTAR" && extra > 0) {
+                adaugaObiect(new ProdusAlimentar(id, nume, pret, stoc, extra));
+                count++;
+            } else if (tip == "ELECTRONIC" && extra >= 0) {
+                adaugaObiect(new ProdusElectronic(id, nume, pret, stoc, extra));
+                count++;
+            } else {
+                cout << "Rand invalid in fisier (ignorat)." << endl;
+            }
+        }
+        fin.close();
+        cout << "Incarcate " << count << " produse din " << numeFisier << "." << endl;
+    }
+
+    void afiseazaToate() const {
+        if (produse.empty()) {
+            cout << "Lista este goala." << endl;
+            return;
+        }
+        for (const Produs* p : produse) {
+            p->afiseaza();
+        }
+    }
+
+    void adaugaDinMeniu() {
+        int tip, id, pret, stoc, extra;
+        string nume;
+
+        cout << "Tip (1 - Alimentar, 2 - Electronic): ";
+        if (!(cin >> tip) || (tip != 1 && tip != 2)) {
+            cin.clear(); cin.ignore(1000, '\n');
+            cout << "Tip invalid!" << endl;
+            return;
+        }
+
+        cout << "ID (>0): ";
+        cin >> id;
+        cout << "Nume (fara spatii, ex: Lapte_Bio): ";
+        cin >> nume;
+        cout << "Pret (>0): ";
+        cin >> pret;
+        cout << "Stoc (>=0): ";
+        cin >> stoc;
+
+        if (cin.fail() || id <= 0 || pret <= 0 || stoc < 0) {
+            cin.clear(); cin.ignore(1000, '\n');
+            cout << "Date invalide! Produsul nu a fost adaugat." << endl;
+            return;
+        }
+
+        if (tip == 1) {
+            cout << "Zile valabilitate (>0): ";
+            cin >> extra;
+            if (cin.fail() || extra <= 0) {
+                cin.clear(); cin.ignore(1000, '\n');
+                cout << "Valabilitate invalida!" << endl;
+                return;
+            }
+            adaugaObiect(new ProdusAlimentar(id, nume, pret, stoc, extra));
+        } else {
+            cout << "Garantie luni (>=0): ";
+            cin >> extra;
+            if (cin.fail() || extra < 0) {
+                cin.clear(); cin.ignore(1000, '\n');
+                cout << "Garantie invalida!" << endl;
+                return;
+            }
+            adaugaObiect(new ProdusElectronic(id, nume, pret, stoc, extra));
+        }
+        cout << "Produs adaugat!" << endl;
+    }
+
+    void cautaDupaId() const {
+        int id;
+        cout << "Introdu ID-ul cautat: ";
+        if (!(cin >> id)) {
+            cin.clear(); cin.ignore(1000, '\n');
+            cout << "ID invalid!" << endl;
+            return;
+        }
+        int pos = gasestePozitie(id);
+        if (pos == -1) {
+            cout << "Produsul cu ID " << id << " nu exista." << endl;
+        } else {
+            produse[pos]->afiseaza();
+        }
+    }
+
+    void modificaPretSiStoc() {
+        int id, nouPret, nouStoc;
+        cout << "Introdu ID-ul produsului de modificat: ";
+        if (!(cin >> id)) {
+            cin.clear(); cin.ignore(1000, '\n');
+            cout << "ID invalid!" << endl;
+            return;
+        }
+        int pos = gasestePozitie(id);
+        if (pos == -1) {
+            cout << "Produsul nu a fost gasit." << endl;
+            return;
+        }
+
+        cout << "Noul pret (>0): ";
+        cin >> nouPret;
+        cout << "Noul stoc (>=0): ";
+        cin >> nouStoc;
+        if (cin.fail()) {
+            cin.clear(); cin.ignore(1000, '\n');
+            cout << "Intrare invalida!" << endl;
+            return;
+        }
+
+        produse[pos]->setPret(nouPret);
+        produse[pos]->setStoc(nouStoc);
+        cout << "Actualizare realizata." << endl;
+    }
+
+    void stergeDupaId() {
+        int id;
+        cout << "Introdu ID-ul produsului de sters: ";
+        if (!(cin >> id)) {
+            cin.clear(); cin.ignore(1000, '\n');
+            cout << "ID invalid!" << endl;
+            return;
+        }
+        int pos = gasestePozitie(id);
+        if (pos == -1) {
+            cout << "Produsul nu exista." << endl;
+            return;
+        }
+
+        delete produse[pos];
+        produse.erase(produse.begin() + pos);
+        cout << "Produs sters." << endl;
+    }
+
+    void statistici() const {
+        if (produse.empty()) {
+            cout << "Nu exista produse pentru statistici." << endl;
+            return;
+        }
+
+        int sumaPreturi = 0;
+        int celMaiScumpPret = produse[0]->calculeazaPretFinal();
+        string celMaiScumpNume = produse[0]->getNume();
+
+        for (const Produs* p : produse) {
+            int pf = p->calculeazaPretFinal();
+            sumaPreturi += pf;
+            if (pf > celMaiScumpPret) {
+                celMaiScumpPret = pf;
+                celMaiScumpNume = p->getNume();
+            }
+        }
+
+        double media = (double)sumaPreturi / produse.size();
+        cout << "Numar produse in magazin: " << produse.size() << endl;
+        cout << "Total obiecte create (static): " << Produs::getTotalObiecte() << endl;
+        cout << "Suma preturilor finale: " << sumaPreturi << " lei" << endl;
+        cout << "Media preturilor finale: " << media << " lei" << endl;
+        cout << "Cel mai scump produs: " << celMaiScumpNume << " (" << celMaiScumpPret << " lei)" << endl;
+    }
+
+    void salveazaRaport(string numeFisier = "raport.out") const {
+        ofstream fout(numeFisier);
+        if (!fout.is_open()) {
+            cout << "Eroare la scrierea in " << numeFisier << endl;
+            return;
+        }
+
+        int suma = 0;
+        fout << "=== RAPORT MAGAZIN ===" << endl;
+        for (const Produs* p : produse) {
+            fout << p->tipProdus() << " | ID: " << p->getId()
+                 << " | " << p->getNume()
+                 << " | Pret final: " << p->calculeazaPretFinal() << " lei"
+                 << " | Stoc: " << p->getStoc() << endl;
+            suma += p->calculeazaPretFinal();
+        }
+        fout << "Total obiecte create: " << Produs::getTotalObiecte() << endl;
+        fout << "Suma preturilor finale: " << suma << " lei" << endl;
+        fout.close();
+        cout << "Raport salvat in " << numeFisier << endl;
+    }
+};
+
+
+int main() {
+    Magazin magazin;
+    magazin.incarcaDinFisier("date.in");
+
+    int opt;
+    do {
+        cout << "\n--- MENIU ---" << endl;
+        cout << "1. Afisare produse" << endl;
+        cout << "2. Adaugare produs" << endl;
+        cout << "3. Cautare produs dupa ID" << endl;
+        cout << "4. Modificare pret si stoc" << endl;
+        cout << "5. Stergere produs" << endl;
+        cout << "6. Statistici" << endl;
+        cout << "7. Salvare raport in raport.out" << endl;
+        cout << "0. Iesire" << endl;
+        cout << "Optiune: ";
+
+        if (!(cin >> opt)) {
+            cin.clear();
+            cin.ignore(1000, '\n');
+            cout << "Optiune invalida! Introdu un numar." << endl;
+            opt = -1;
+            continue;
+        }
+
+        switch (opt) {
+            case 1: magazin.afiseazaToate(); break;
+            case 2: magazin.adaugaDinMeniu(); break;
+            case 3: magazin.cautaDupaId(); break;
+            case 4: magazin.modificaPretSiStoc(); break;
+            case 5: magazin.stergeDupaId(); break;
+            case 6: magazin.statistici(); break;
+            case 7: magazin.salveazaRaport(); break;
+            case 0: cout << "Iesire din program..." << endl; break;
+            default: cout << "Optiune inexistenta!" << endl; break;
+        }
+    } while (opt != 0);
+
+    return 0;
+}
