@@ -95,3 +95,50 @@ public:
         return "PRODUS";
     }
 };
+class ProdusAlimentar : public Produs {
+private:
+    int zileValabilitate;
+
+public:
+    ProdusAlimentar() : Produs() {
+        zileValabilitate = 7;
+    }
+
+    ProdusAlimentar(int id, string nume, int pret, int stoc, int zileValabilitate)
+        : Produs(id, nume, pret, stoc) {
+        this->zileValabilitate = (zileValabilitate > 0) ? zileValabilitate : 1;
+    }
+
+    ~ProdusAlimentar() override {
+        cout << "Destructor ProdusAlimentar: " << nume << endl;
+    }
+
+    int getZileValabilitate() const { return zileValabilitate; }
+
+    void setZileValabilitate(int z) {
+        if (z > 0) {
+            zileValabilitate = z;
+        } else {
+            cout << "Zilele de valabilitate trebuie sa fie > 0." << endl;
+        }
+    }
+
+    string tipProdus() const override {
+        return "ALIMENTAR";
+    }
+
+  
+    int calculeazaPretFinal() const override {
+        if (zileValabilitate <= 3 && pret > 2) {
+            return pret - 2;
+        }
+        return pret;
+    }
+
+    void afiseaza() const override {
+        cout << "[Alimentar] ID: " << id << " | " << nume
+             << " | Pret final: " << calculeazaPretFinal() << " lei"
+             << " | Stoc: " << stoc
+             << " | Valabilitate: " << zileValabilitate << " zile" << endl;
+    }
+};
