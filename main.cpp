@@ -142,3 +142,47 @@ public:
              << " | Valabilitate: " << zileValabilitate << " zile" << endl;
     }
 };
+class ProdusElectronic : public Produs {
+private:
+    int garantieLuni;
+
+public:
+    ProdusElectronic() : Produs() {
+        garantieLuni = 12;
+    }
+
+    ProdusElectronic(int id, string nume, int pret, int stoc, int garantieLuni)
+        : Produs(id, nume, pret, stoc) {
+        this->garantieLuni = (garantieLuni >= 0) ? garantieLuni : 0;
+    }
+
+    ~ProdusElectronic() override {
+        cout << "Destructor ProdusElectronic: " << nume << endl;
+    }
+
+    int getGarantieLuni() const { return garantieLuni; }
+
+    void setGarantieLuni(int g) {
+        if (g >= 0) {
+            garantieLuni = g;
+        } else {
+            cout << "Garantia nu poate fi negativa." << endl;
+        }
+    }
+
+    string tipProdus() const override {
+        return "ELECTRONIC";
+    }
+
+
+    int calculeazaPretFinal() const override {
+        return pret + 10;
+    }
+
+    void afiseaza() const override {
+        cout << "[Electronic] ID: " << id << " | " << nume
+             << " | Pret final: " << calculeazaPretFinal() << " lei"
+             << " | Stoc: " << stoc
+             << " | Garantie: " << garantieLuni << " luni" << endl;
+    }
+};
