@@ -207,3 +207,12 @@ public:
         }
         produse.clear();
     }
+void adaugaObiect(Produs* p) {
+        if (p == nullptr) return;
+        if (gasestePozitie(p->getId()) != -1) {
+            cout << "Exista deja un produs cu ID " << p->getId() << "!" << endl;
+            delete p;
+            return;
+        }
+        produse.push_back(p);
+    }
